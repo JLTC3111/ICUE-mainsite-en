@@ -22,6 +22,8 @@ import {
   resolveNavLabels,
 } from './navContent';
 import { withUiLang, withUiLangOnHref } from '../i18n/withUiLang';
+import { staffChatroomsLink } from './navLinks';
+import { useStaffChatrooms } from './useStaffChatrooms';
 import './MainSiteNav.css';
 
 const DefaultMainSiteHeader = lazyWithRecovery(() => import('./MainSiteHeader'));
@@ -256,6 +258,7 @@ export default function MainSiteNav({
   }, []);
 
   const labels = useMemo(() => resolveNavLabels(labelOverrides), [labelOverrides]);
+  const showStaffChatrooms = useStaffChatrooms();
   const localizedHomeHref = useMemo(() => withUiLang(homeHref, lang), [homeHref, lang]);
   const localizedAboutUsHref = useMemo(
     () => withUiLang(aboutUsHref, lang),
@@ -263,10 +266,11 @@ export default function MainSiteNav({
   );
 
   const sourceLinks = drawerLinks ?? (isStandalone ? STANDALONE_DRAWER_LINKS : DRAWER_LINKS);
-  const drawerLinkConfig = useMemo(
-    () => localizeNavLinks(sourceLinks, labels).map((link) => withUiLangOnHref(link, lang)),
-    [labels, lang, sourceLinks],
-  );
+  const drawerLinkConfig = useMemo(() => {
+    const links = localizeNavLinks(sourceLinks, labels).map((link) => withUiLangOnHref(link, lang));
+    if (showStaffChatrooms) links.push(staffChatroomsLink(lang));
+    return links;
+  }, [labels, lang, showStaffChatrooms, sourceLinks]);
   const peopleSubmenu = useMemo(
     () => withUiLangOnHref(localizePeopleSubmenu(PEOPLE_SUBMENU, labels), lang),
     [labels, lang],

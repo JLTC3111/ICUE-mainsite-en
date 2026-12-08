@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { resolveMainSiteLink } from '../site-routes/mainSitePaths.js';
+import { normalizeUiLocale, resolveMainSiteLink, SITES, withLocale } from '../site-routes/mainSitePaths.js';
 
 const enPage = (page) => resolveMainSiteLink(page, 'en');
 
@@ -69,6 +69,23 @@ const IconCommunity = (props) => (
     <path strokeLinecap="round" strokeLinejoin="round" d="M1.8 18a3.4 3.4 0 0 1 3.9-3.3M22.2 18a3.4 3.4 0 0 0-3.9-3.3" />
   </svg>
 );
+
+const IconChatrooms = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 16a2 2 0 0 1-2 2H8l-5 3V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
+  </svg>
+);
+
+export function staffChatroomsLink(locale) {
+  const language = normalizeUiLocale(locale, 'en');
+  return {
+    page: 'Chatrooms',
+    href: withLocale(`${SITES.vi}/newsroom/chatrooms`, language),
+    label: language === 'vi' ? 'Phòng trò chuyện' : 'Chatrooms',
+    icon: IconChatrooms,
+  };
+}
 
 export const DRAWER_LINKS = [
   { page: 'Home', href: '#/Home', label: 'Home', icon: IconHome, closeOnly: true },
