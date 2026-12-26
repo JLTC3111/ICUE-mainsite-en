@@ -55,8 +55,9 @@ const HomeBackgroundVideoManager = (() => {
     },
     {
       id: 'luminous',
-      desktop: '/public/bgVideos/home_bg_3.mp4',
-      mobile: '/public/bgVideos/home_bg_3_mobile.mp4',
+      // The file opens on black; start where its fade-in is already visible.
+      desktop: '/public/bgVideos/home_bg_3.mp4#t=0.7',
+      mobile: '/public/bgVideos/home_bg_3_mobile.mp4#t=0.7',
       prefersLightNav: true
     },
     {
@@ -87,7 +88,10 @@ const HomeBackgroundVideoManager = (() => {
   let activeMeta = null;
   let errorSwapAttempted = false;
   let currentIndex = -1;
-  let warmupVideo = null;
+  let standbyEl = null;
+  let handingOver = false;
+  let handoverStart = 0;
+  let failedStandbySrc = null;
   let scheduledWarmupSrc = null;
   let heroVisibilityObserver = null;
   let heroInViewport = true;
@@ -98,6 +102,9 @@ const HomeBackgroundVideoManager = (() => {
   let warmupUsesIdle = false;
   let canPlayHandler = null;
   let metadataHandler = null;
+
+  // How long the next clip may take to start before it takes over regardless.
+  const HANDOVER_LIMIT_MS = 5000;
 
   const logHomeBg = (...args) => console.log('[HomeBackgroundVideo]', ...args);
 
@@ -140,6 +147,8 @@ const HomeBackgroundVideoManager = (() => {
   const isMobileViewport = () => window.matchMedia(
     '(max-width: 768px), (max-width: 1024px) and (max-height: 600px) and (pointer: coarse)',
   ).matches;
+
+  const chooseSrc = (meta) => (isMobileViewport() && meta.mobile ? meta.mobile : meta.desktop);
 
   const getConnection = () => navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 
@@ -184,6 +193,16 @@ const HomeBackgroundVideoManager = (() => {
     el.style.userSelect = 'none';
   };
 
+  const configurePlayer = (el) => {
+    el.loop = false;
+    el.muted = true;
+    el.playsInline = true;
+    el.setAttribute('muted', '');
+    el.setAttribute('playsinline', '');
+    el.setAttribute('webkit-playsinline', '');
+    enforceVideoNonInteractive(el);
+  };
+
   const ensureVideoElement = () => {
     videoEl = document.getElementById('bgVideo');
     if (!videoEl) {
@@ -202,15 +221,9 @@ const HomeBackgroundVideoManager = (() => {
         }
     }
     if (videoEl) {
-      videoEl.loop = false;
+      configurePlayer(videoEl);
       videoEl.preload = 'metadata';
-      videoEl.muted = true;
-      videoEl.playsInline = true;
-      videoEl.setAttribute('muted', '');
-      videoEl.setAttribute('playsinline', '');
       videoEl.setAttribute('autoplay', '');
-      videoEl.setAttribute('webkit-playsinline', '');
-      enforceVideoNonInteractive(videoEl);
     }
     return videoEl;
   };
@@ -227,13 +240,13 @@ const HomeBackgroundVideoManager = (() => {
     }
   };
 
-  const clearVideoSources = () => {
-    if (!videoEl) return;
-    videoEl.pause();
-    videoEl.removeAttribute('src');
-    videoEl.removeAttribute('data-active-src');
-    videoEl.querySelectorAll('source').forEach(source => source.removeAttribute('src'));
-    videoEl.load();
+  const clearVideoSources = (el = videoEl) => {
+    if (!el) return;
+    el.pause();
+    el.removeAttribute('src');
+    el.removeAttribute('data-active-src');
+    el.querySelectorAll('source').forEach(source => source.removeAttribute('src'));
+    el.load();
   };
 
   const persistIndex = (index) => {
@@ -257,44 +270,129 @@ const HomeBackgroundVideoManager = (() => {
     return Math.floor(Math.random() * videoPlaylist.length);
   };
 
-  const warmVideoForMeta = (meta) => {
-    if (!meta) return;
+  const playerListeners = () => [
+    ['ended', handleEnded],
+    ['playing', playHandler],
+    ['pause', pauseHandler],
+    ['waiting', waitingHandler],
+    ['stalled', stalledHandler],
+    ['error', errorHandler],
+    ['timeupdate', endFallbackHandler],
+  ].filter(([, handler]) => handler);
+  const bindPlayer = (el) => playerListeners().forEach(([type, handler]) => el.addEventListener(type, handler));
+  const unbindPlayer = (el) => playerListeners().forEach(([type, handler]) => el.removeEventListener(type, handler));
 
-    if (!warmupVideo) {
-      warmupVideo = document.createElement('video');
-      warmupVideo.muted = true;
-      warmupVideo.playsInline = true;
-      warmupVideo.preload = 'metadata'; // Changed from 'auto' to 'metadata' for lighter load
-      warmupVideo.setAttribute('aria-hidden', 'true');
-      warmupVideo.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;pointer-events:none;';
-      document.body.appendChild(warmupVideo);
+  // The standby player sits behind the current one and loads the next clip, so
+  // a switch only has to start a clip that is already there.
+  const makeStandby = (el) => {
+    el.removeAttribute('id');
+    el.removeAttribute('autoplay');
+    el.preload = 'auto';
+    el.style.zIndex = '0';
+    el.addEventListener('error', handleStandbyError);
+  };
+
+  const prepareStandby = (meta) => {
+    const src = chooseSrc(meta);
+    if (!src || standbyEl?.getAttribute('data-active-src') === src) return;
+    if (!standbyEl) {
+      standbyEl = document.createElement('video');
+      standbyEl.className = 'video-bg';
+      configurePlayer(standbyEl);
+      makeStandby(standbyEl);
+      videoEl.after(standbyEl);
     }
+    standbyEl.src = src;
+    standbyEl.setAttribute('data-active-src', src);
+    standbyEl.setAttribute('data-video-key', meta.id);
+    standbyEl.load();
+  };
 
-    const prefersMobile = isMobileViewport();
-    const src = prefersMobile && meta.mobile ? meta.mobile : meta.desktop;
-    if (!src) return;
+  const endHandover = () => {
+    handingOver = false;
+    isTransitioning = false;
+    clearTimeout(transitionTimer);
+    standbyEl.removeEventListener('timeupdate', handleStandbyProgress);
+  };
 
-    const cachedSrc = warmupVideo.getAttribute('data-src');
-    if (cachedSrc === src) return;
+  const cancelHandover = () => {
+    if (!handingOver) return;
+    endHandover();
+    standbyEl.pause();
+  };
 
-    warmupVideo.setAttribute('data-src', src);
-    warmupVideo.src = src;
-    warmupVideo.load();
+  const releaseStandby = () => {
+    cancelHandover();
+    if (standbyEl) clearVideoSources(standbyEl);
+  };
+
+  const handleStandbyError = () => {
+    const wasHandingOver = handingOver;
+    failedStandbySrc = standbyEl.getAttribute('data-active-src');
+    releaseStandby();
+    // Nothing is preloaded now, so this loads the clip in the current player.
+    if (wasHandingOver) handleEnded();
+  };
+
+  // The current clip keeps moving in front until the next one moves as well.
+  // "playing" is too early for that: Firefox sends it before the first frame.
+  const startHandover = () => {
+    handingOver = true;
+    handoverStart = standbyEl.currentTime;
+    standbyEl.addEventListener('timeupdate', handleStandbyProgress);
+    transitionTimer = setTimeout(completeHandover, HANDOVER_LIMIT_MS);
+    standbyEl.play()?.catch?.(err => logHomeBg('standby play failed', err));
+  };
+
+  const handleStandbyProgress = () => {
+    if (standbyEl.currentTime > handoverStart) completeHandover();
+  };
+
+  const completeHandover = () => {
+    const previous = videoEl;
+    const index = (currentIndex + 1) % videoPlaylist.length;
+    endHandover();
+    releaseCurrentClip();
+    unbindPlayer(previous);
+
+    videoEl = standbyEl;
+    videoEl.removeEventListener('error', handleStandbyError);
+    videoEl.id = 'bgVideo';
+    videoEl.style.zIndex = '';
+    standbyEl = previous;
+    makeStandby(previous);
+
+    // The previous clip shows through until this one has drawn a frame, so its
+    // player is only reused once playback here has moved on.
+    bindPlayer(videoEl);
+    activeMeta = videoPlaylist[index];
+    errorSwapAttempted = false;
+    goToIndex(index);
+    if (videoEl.paused) attemptPlay('handover');
+  };
+
+  // Loading two clips at once would stall the visible one on slow networks.
+  const isCurrentClipLoaded = () => {
+    const { buffered, currentTime, duration } = videoEl;
+    for (let i = 0; i < buffered.length; i += 1) {
+      if (buffered.start(i) <= currentTime && buffered.end(i) >= duration - 0.5) return true;
+    }
+    return false;
   };
 
   const scheduleNextVideoWarmup = () => {
     if (videoPlaylist.length <= 1 || currentIndex < 0) return;
     const expectedIndex = currentIndex;
     const upcoming = videoPlaylist[(currentIndex + 1) % videoPlaylist.length];
-    const prefersMobile = isMobileViewport();
-    const src = prefersMobile && upcoming.mobile ? upcoming.mobile : upcoming.desktop;
-    if (!src || scheduledWarmupSrc === src || warmupVideo?.getAttribute('data-src') === src) return;
+    const src = chooseSrc(upcoming);
+    if (!src || scheduledWarmupSrc === src || failedStandbySrc === src) return;
+    if (standbyEl?.getAttribute('data-active-src') === src || !isCurrentClipLoaded()) return;
     scheduleIdleTask(() => {
       if (currentIndex !== expectedIndex || !videoEl?.isConnected) {
         scheduledWarmupSrc = null;
         return;
       }
-      warmVideoForMeta(upcoming);
+      prepareStandby(upcoming);
       scheduledWarmupSrc = null;
     });
     scheduledWarmupSrc = src;
@@ -325,12 +423,22 @@ const HomeBackgroundVideoManager = (() => {
     }
   };
 
+  const releaseCurrentClip = () => {
+    lifecycle += 1;
+    cancelWarmup();
+    if (recoveryMetadataHandler) videoEl.removeEventListener('loadedmetadata', recoveryMetadataHandler);
+    recoveryMetadataHandler = null;
+    needsMediaRecovery = false;
+    clearTimeout(playFallbackTimer);
+    if (canPlayHandler) videoEl.removeEventListener('canplay', canPlayHandler);
+    if (metadataHandler) videoEl.removeEventListener('loadedmetadata', metadataHandler);
+  };
+
   const activateVideo = (meta) => {
     if (!videoEl || !meta || shouldKeepStatic()) return;
     enforceVideoNonInteractive(videoEl);
 
-    const prefersMobile = isMobileViewport();
-    const chosenSrc = prefersMobile && meta.mobile ? meta.mobile : meta.desktop;
+    const chosenSrc = chooseSrc(meta);
     if (!chosenSrc) return;
     
     // Skip if already active to avoid unnecessary reloads
@@ -340,15 +448,9 @@ const HomeBackgroundVideoManager = (() => {
       return;
     }
 
-    lifecycle += 1;
-    cancelWarmup();
-    if (recoveryMetadataHandler) videoEl.removeEventListener('loadedmetadata', recoveryMetadataHandler);
-    recoveryMetadataHandler = null;
-    needsMediaRecovery = false;
-    clearTimeout(playFallbackTimer);
-    if (canPlayHandler) videoEl.removeEventListener('canplay', canPlayHandler);
-    if (metadataHandler) videoEl.removeEventListener('loadedmetadata', metadataHandler);
-    
+    releaseCurrentClip();
+    releaseStandby();
+
     videoEl.src = chosenSrc;
     videoEl.setAttribute('data-active-src', chosenSrc);
     videoEl.setAttribute('data-video-key', meta.id);
@@ -386,6 +488,7 @@ const HomeBackgroundVideoManager = (() => {
   const goToIndex = (index) => {
     if (!videoPlaylist[index]) return;
     currentIndex = index;
+    failedStandbySrc = null;
     persistIndex(index);
     const meta = videoPlaylist[index];
     activateVideo(meta);
@@ -395,8 +498,14 @@ const HomeBackgroundVideoManager = (() => {
   const handleEnded = () => {
     if (!videoEl || !videoPlaylist.length || isTransitioning || !heroInViewport || shouldKeepStatic() || document.hidden) return;
     isTransitioning = true;
-    logHomeBg('handleEnded', { currentIndex, nextIndex: (currentIndex + 1) % videoPlaylist.length });
-    goToIndex((currentIndex + 1) % videoPlaylist.length);
+    const upcomingIndex = (currentIndex + 1) % videoPlaylist.length;
+    logHomeBg('handleEnded', { currentIndex, nextIndex: upcomingIndex });
+    if (failedStandbySrc !== chooseSrc(videoPlaylist[upcomingIndex])) {
+      prepareStandby(videoPlaylist[upcomingIndex]);
+      startHandover();
+      return;
+    }
+    goToIndex(upcomingIndex);
     transitionTimer = setTimeout(() => { isTransitioning = false; }, 500);
   };
 
@@ -428,10 +537,16 @@ const HomeBackgroundVideoManager = (() => {
     attemptPlay('resume');
   };
 
+  const pausePlayback = () => {
+    cancelHandover();
+    standbyEl?.pause();
+    videoEl.pause();
+  };
+
   const handleVisibilityChange = () => {
     if (!videoEl) return;
     if (document.hidden) {
-      videoEl.pause();
+      pausePlayback();
     } else if (!shouldKeepStatic()) {
       recoverPlayback();
     }
@@ -450,7 +565,7 @@ const HomeBackgroundVideoManager = (() => {
       if (!entry || !videoEl) return;
       heroInViewport = entry.isIntersecting;
       if (!heroInViewport) {
-        videoEl.pause();
+        pausePlayback();
       } else if (!document.hidden && !shouldKeepStatic()) {
         recoverPlayback();
       }
@@ -520,13 +635,6 @@ const HomeBackgroundVideoManager = (() => {
       }
     };
 
-    videoEl.addEventListener('ended', handleEnded);
-    videoEl.addEventListener('playing', playHandler);
-    videoEl.addEventListener('pause', pauseHandler);
-    videoEl.addEventListener('waiting', waitingHandler);
-    videoEl.addEventListener('stalled', stalledHandler);
-    videoEl.addEventListener('error', errorHandler);
-    
     // Universal fallback: some browsers (especially mobile) don't reliably fire 'ended'.
     // This persistent timeupdate listener ensures videos always transition.
     endFallbackHandler = function () {
@@ -534,7 +642,8 @@ const HomeBackgroundVideoManager = (() => {
         if (!videoEl || videoEl.paused || isTransitioning) return;
         const duration = videoEl.duration;
         if (!duration || !isFinite(duration)) return;
-        
+
+        scheduleNextVideoWarmup();
         const timeRemaining = duration - videoEl.currentTime;
         // Trigger transition when less than 1 second remains
         if (timeRemaining <= 1.0 && timeRemaining >= 0) {
@@ -545,7 +654,7 @@ const HomeBackgroundVideoManager = (() => {
         console.warn('[HomeBackgroundVideo] endFallback error', e);
       }
     };
-    videoEl.addEventListener('timeupdate', endFallbackHandler);
+    bindPlayer(videoEl);
 
     if (!watchdogTimer) {
       lastProgressTime = Date.now();
@@ -598,6 +707,9 @@ const HomeBackgroundVideoManager = (() => {
     transitionTimer = null;
     isTransitioning = false;
     activeMeta = null;
+    releaseStandby();
+    standbyEl?.remove();
+    standbyEl = null;
     if (videoEl) {
       if (canPlayHandler) videoEl.removeEventListener('canplay', canPlayHandler);
       if (metadataHandler) videoEl.removeEventListener('loadedmetadata', metadataHandler);
@@ -605,21 +717,13 @@ const HomeBackgroundVideoManager = (() => {
       metadataHandler = null;
       clearVideoSources();
       videoEl.pause();
-      videoEl.removeEventListener('ended', handleEnded);
-      if (playHandler) videoEl.removeEventListener('playing', playHandler);
-      if (pauseHandler) videoEl.removeEventListener('pause', pauseHandler);
-      if (waitingHandler) videoEl.removeEventListener('waiting', waitingHandler);
-      if (stalledHandler) videoEl.removeEventListener('stalled', stalledHandler);
-      if (errorHandler) videoEl.removeEventListener('error', errorHandler);
+      unbindPlayer(videoEl);
       playHandler = null;
       pauseHandler = null;
       waitingHandler = null;
       stalledHandler = null;
       errorHandler = null;
-      if (endFallbackHandler) {
-        videoEl.removeEventListener('timeupdate', endFallbackHandler);
-        endFallbackHandler = null;
-      }
+      endFallbackHandler = null;
     }
     if (playRetryTimer) {
       clearTimeout(playRetryTimer);
@@ -642,12 +746,6 @@ const HomeBackgroundVideoManager = (() => {
     heroVisibilityObserver = null;
     heroInViewport = true;
     scheduledWarmupSrc = null;
-    if (warmupVideo) {
-      warmupVideo.removeAttribute('src');
-      warmupVideo.load();
-      warmupVideo.remove();
-      warmupVideo = null;
-    }
     currentIndex = -1;
     videoEl = null;
     applyNavTheme(null);

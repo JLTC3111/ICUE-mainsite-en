@@ -68,6 +68,7 @@
     "public/chatbot/kb.ja.json": "51a5d3872d34798c38119199c2325d46270933c6a005182d97bd304af672e5f8"
   },
   "patches": [
-    "scripts/chatbot-patches/live-chat-recovery.patch"
+    "scripts/chatbot-patches/live-chat-recovery.patch",
+    "scripts/chatbot-patches/public-api-key.patch"
   ]
 }
