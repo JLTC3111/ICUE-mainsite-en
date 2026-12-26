@@ -1,3 +1,41 @@
+# Large downloads are served from Cloudflare R2 (cloudflare/files in the Vietnamese repo).
+# "!" because copies of these files are also in the build.
+/files/photos.zip  https://icue-files.skycastle3-fc2.workers.dev/en/files/photos.zip  302!
+/public/files/photos.zip  https://icue-files.skycastle3-fc2.workers.dev/en/files/photos.zip  302!
+/news/articles/article_1/video_1.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/news/articles/article_1/video_1.mp4  302!
+/public/news/articles/article_1/video_1.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/news/articles/article_1/video_1.mp4  302!
+/news/articles/article_3/video_1.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/news/articles/article_3/video_1.mp4  302!
+/public/news/articles/article_3/video_1.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/news/articles/article_3/video_1.mp4  302!
+/news/articles/article_3/video_2.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/news/articles/article_3/video_2.mp4  302!
+/public/news/articles/article_3/video_2.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/news/articles/article_3/video_2.mp4  302!
+/news/articles/article_3/video_3.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/news/articles/article_3/video_3.mp4  302!
+/public/news/articles/article_3/video_3.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/news/articles/article_3/video_3.mp4  302!
+# Home page videos and music. Upload a file and list it in the Worker before adding it here.
+/bgVideos/blueflow.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/blueflow.mp4  302!
+/public/bgVideos/blueflow.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/blueflow.mp4  302!
+/bgVideos/home_bg_1.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_1.mp4  302!
+/public/bgVideos/home_bg_1.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_1.mp4  302!
+/bgVideos/home_bg_1_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_1_mobile.mp4  302!
+/public/bgVideos/home_bg_1_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_1_mobile.mp4  302!
+/bgVideos/home_bg_2.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_2.mp4  302!
+/public/bgVideos/home_bg_2.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_2.mp4  302!
+/bgVideos/home_bg_2_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_2_mobile.mp4  302!
+/public/bgVideos/home_bg_2_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_2_mobile.mp4  302!
+/bgVideos/home_bg_3.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_3.mp4  302!
+/public/bgVideos/home_bg_3.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_3.mp4  302!
+/bgVideos/home_bg_3_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_3_mobile.mp4  302!
+/public/bgVideos/home_bg_3_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_3_mobile.mp4  302!
+/bgVideos/home_bg_4.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_4.mp4  302!
+/public/bgVideos/home_bg_4.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_4.mp4  302!
+/bgVideos/home_bg_4_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_4_mobile.mp4  302!
+/public/bgVideos/home_bg_4_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_4_mobile.mp4  302!
+/bgVideos/video-text-fifa2026.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/video-text-fifa2026.mp4  302!
+/public/bgVideos/video-text-fifa2026.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/video-text-fifa2026.mp4  302!
+/bgVideos/video-text-football.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/video-text-football.mp4  302!
+/public/bgVideos/video-text-football.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/video-text-football.mp4  302!
+/music/mixkit-a-very-happy-christmas-897.mp3  https://icue-files.skycastle3-fc2.workers.dev/en/music/mixkit-a-very-happy-christmas-897.mp3  302!
+/public/music/mixkit-a-very-happy-christmas-897.mp3  https://icue-files.skycastle3-fc2.workers.dev/en/music/mixkit-a-very-happy-christmas-897.mp3  302!
+
 # Live Vietnamese chatbot knowledge; the function validates the original path locale.
 /chatbot/shared/:lang /.netlify/functions/chat-knowledge 200!
 /newsroom/supabase-config.json /.netlify/functions/chat-config 200!
