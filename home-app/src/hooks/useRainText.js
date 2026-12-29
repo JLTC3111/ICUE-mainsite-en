@@ -18,14 +18,27 @@ export function useRainText(textRef, text) {
       return undefined
     }
 
-    const spans = [...text].map((char) => {
-      const span = document.createElement('span')
-      span.textContent = char === ' ' ? '\u00A0' : char
-      span.style.display = 'inline-block'
-      span.style.opacity = '0'
-      el.appendChild(span)
-      return span
-    })
+    // Letters move one by one, but they are grouped so that lines break where they do
+    // in the finished text: at a space or after a hyphen, never inside a word.
+    const spans = []
+    for (const part of text.match(/\s+|[^\s-]*-+|[^\s-]+/g)) {
+      if (!part.trim()) {
+        el.append(part)
+        continue
+      }
+      const word = document.createElement('span')
+      word.style.display = 'inline-block'
+      word.style.whiteSpace = 'nowrap'
+      for (const char of part) {
+        const span = document.createElement('span')
+        span.textContent = char
+        span.style.display = 'inline-block'
+        span.style.opacity = '0'
+        word.append(span)
+        spans.push(span)
+      }
+      el.append(word)
+    }
 
     const animations = spans.map((span, index) =>
       span.animate(
@@ -42,15 +55,12 @@ export function useRainText(textRef, text) {
       ),
     )
 
-    const safetyId = window.setTimeout(() => {
-      spans.forEach((span) => {
-        span.style.opacity = '1'
-        span.style.transform = 'none'
-      })
+    const settleId = window.setTimeout(() => {
+      el.textContent = text
     }, Math.ceil(text.length * 50 + 1000))
 
     return () => {
-      window.clearTimeout(safetyId)
+      window.clearTimeout(settleId)
       animations.forEach((animation) => animation.cancel())
       el.textContent = text
     }

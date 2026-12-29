@@ -8,9 +8,16 @@
 # Redirects live in the generated dist-home/_redirects file. Keeping one
 # ordered manifest avoids Netlify TOML rules drifting from local runtimes.
 
+# Every page address goes through the redirect function. Static files skip it,
+# because it never redirects anything in these folders.
 [[edge_functions]]
   function = "legacy-redirect"
   path = "/*"
+  excludedPath = [
+    "/assets/*", "/public/*", "/aboutUs/*", "/bgVideos/*", "/certs/*",
+    "/chatbot/*", "/files/*", "/flags/*", "/logoIcons/*", "/models/*",
+    "/music/*", "/news/*", "/pastProjects/*", "/work/*",
+  ]
 
 [[headers]]
   for = "/assets/*"
@@ -21,6 +28,18 @@
   for = "/bgVideos/*"
   [headers.values]
     Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+# These names stay the same, so give a replacement a new name, or returning
+# visitors can see the old file for up to 30 days.
+[[headers]]
+  for = "/flags/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/logoIcons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000, stale-while-revalidate=604800"
 
 [[headers]]
   for = "/models/*"

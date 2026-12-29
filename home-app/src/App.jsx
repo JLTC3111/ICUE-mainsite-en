@@ -1,6 +1,6 @@
 import { BrowserRouter, Link, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
-import { Suspense, useEffect, useLayoutEffect, useMemo } from 'react'
-import { lazyWithRecovery } from '../../shared/resilience/lazyWithRecovery.jsx'
+import { useEffect, useLayoutEffect, useMemo } from 'react'
+import RecoveryBoundary from '../../shared/resilience/RecoveryBoundary.jsx'
 import { useTranslation } from 'react-i18next'
 import MainSiteNav from '@icue/main-site-nav/MainSiteNav'
 import HomeLayoutGuard from '@icue/home-layout/HomeLayoutGuard'
@@ -11,12 +11,10 @@ import PillSiteHeader from './components/PillSiteHeader'
 import RouteHead from './components/RouteHead'
 import SiteLanguageMenu from './components/SiteLanguageMenu'
 import { ABOUT_US_APP_URL, pageFromPathname, pathFromLegacyHash, ROUTE_PATHS } from './lib/routes'
-
-const HomePage = lazyWithRecovery(() => import('./pages/HomePage'))
-
-function RouteFallback() {
-  return <div className="route-loading" role="status" aria-label="Loading page" />
-}
+// The styles of the home page build on these two, so they come before it.
+import '../../styles.css'
+import './styles/footer-theme.css'
+import HomePage from './pages/HomePage'
 
 function LegacyHashRedirect() {
   const { i18n } = useTranslation()
@@ -118,14 +116,12 @@ function AppShell() {
       />
       <HomeLayoutGuard />
       <main id="content">
-        <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            <Route path={ROUTE_PATHS.home} element={<HomePage />} />
-            {/* Every non-home route is redirected to its React app on vi.icue.vn
-                before this router mounts. */}
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
+        <Routes>
+          <Route path={ROUTE_PATHS.home} element={<RecoveryBoundary allowReload><HomePage /></RecoveryBoundary>} />
+          {/* Every non-home route is redirected to its React app on vi.icue.vn
+              before this router mounts. */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
       <Footer linkMode="standalone" onNavigate={navigate} labels={footerLabels} lang={lang} />
       <ContactSidebar contentKey={pathname} locale={lang} />

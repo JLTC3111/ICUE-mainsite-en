@@ -9,47 +9,54 @@ const { JSDOM } = require('jsdom')
 const postcss = require('postcss')
 const read = file => fs.readFile(new URL('../../' + file, import.meta.url), 'utf8')
 
-test('Home reveals support current options, clean up and follow live OS motion changes', async t => {
+test('Home reveals wait for their card, clean up and follow live OS motion changes', async t => {
   silenceRenderer(t)
   const media = Object.assign(new EventTarget(), { matches: false })
-  let reverted = 0, started = 0, complete = 0, timelines = 0, from, to
-  const root = { children: [{}, {}] }
-  const gsap = {
-    registerPlugin() {}, set() {}, to() {},
-    context(callback) { callback(); return { revert() { reverted++ } } },
-    timeline(options) {
-      timelines++
-      return { fromTo(_targets, first, last) { from = first; to = last }, play() { options.onStart(); options.onComplete() } }
+  const animations = [], observers = [], card = {}
+  const content = {
+    parentElement: card,
+    animate(frames, options) {
+      const animation = { frames, options, paused: 0, played: 0, cancelled: 0, pause() { this.paused++ }, play() { this.played++ }, cancel() { this.cancelled++ } }
+      animations.push(animation)
+      return animation
     },
   }
+  class IntersectionObserver {
+    constructor(callback) { this.report = (isIntersecting, top) => callback([{ isIntersecting, boundingClientRect: { top } }]); observers.push(this) }
+    observe(target) { this.target = target }
+    disconnect() { this.target = null }
+  }
   const { default: AnimatedContent } = await sourceModule('home-app/src/components/reactbits/AnimatedContent.jsx', {
-    globals: { window: { matchMedia: () => media }, document: { getElementById: () => null } },
-    imports: { gsap: { gsap }, 'gsap/ScrollTrigger': { ScrollTrigger: {} } },
+    globals: { window: { matchMedia: () => media }, IntersectionObserver },
   })
   let renderer
   await act(async () => {
-    renderer = create(React.createElement(AnimatedContent, {
-      trigger: 'mount', blur: 6, tilt: 4, stagger: 0.1, wipe: 'up',
-      onStart: () => started++, onComplete: () => complete++,
-    }, 'Content'), { createNodeMock: () => root })
+    renderer = create(React.createElement(AnimatedContent, { blur: 6, tilt: 4 }, 'Content'), { createNodeMock: () => content })
   })
-  assert.equal(from.filter, 'blur(6px)')
-  assert.equal(from.rotationX, 4)
-  assert.equal(from['--ac-wipe'], 0)
-  assert.equal(to['--ac-wipe'], 1)
-  assert.equal(to.stagger.each, 0.1)
-  assert.equal(started, 1)
-  assert.equal(complete, 1)
-  assert.equal(renderer.root.findByType('div').props.blur, undefined)
-  assert.equal(renderer.root.findByType('div').props.trigger, undefined)
+  const [first, last] = animations[0].frames
+  assert.equal(first.opacity, 0)
+  assert.equal(first.filter, 'blur(6px)')
+  assert.match(first.transform, /rotateX\(4deg\)/)
+  assert.equal(last.opacity, 1)
+  assert.equal(last.filter, 'blur(0px)')
+  assert.equal(animations[0].paused, 1)
+  assert.equal(observers[0].target, card, 'The card is watched, because its content starts lower')
+
+  observers[0].report(false, 900)
+  assert.equal(animations[0].played, 0, 'A card below the screen waits')
+  observers[0].report(true, 500)
+  assert.equal(animations[0].played, 1)
+  assert.equal(observers[0].target, null, 'A card is revealed once')
+
   await act(async () => { media.matches = true; media.dispatchEvent(new Event('change')) })
-  assert.equal(reverted, 1, 'Turning reduced motion on cancels the existing reveal')
-  assert.equal(timelines, 1, 'Reduced motion reveals content without creating an animation')
-  assert.equal(complete, 2)
+  assert.equal(animations[0].cancelled, 1, 'Turning reduced motion on cancels the existing reveal')
+  assert.equal(animations.length, 1, 'Reduced motion shows content without creating an animation')
   await act(async () => { media.matches = false; media.dispatchEvent(new Event('change')) })
-  assert.equal(timelines, 2)
+  assert.equal(animations.length, 2)
+  observers[1].report(false, -400)
+  assert.equal(animations[1].played, 1, 'A card that was already passed does not stay hidden')
   await unmount(renderer)
-  assert.equal(reverted, 3)
+  assert.equal(animations[1].cancelled, 1)
 })
 
 function contrast(foreground, background, minimum, label) {

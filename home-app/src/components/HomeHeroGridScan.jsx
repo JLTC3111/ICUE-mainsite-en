@@ -134,10 +134,9 @@ export default function HomeHeroGridScan({ active = false }) {
         scanDuration={2.4}
         scanDelay={1.6}
         clickEffect="ping"
-        // A soft grid gains almost nothing from a 2x backing store and costs
-        // four times the fragments for it; 1.25 keeps the lines crisp on
-        // Retina at well under half the pixel throughput.
-        maxPixelRatio={1.25}
+        // The cost grows with the square of this number. The lines are faint and
+        // moving, so 0.8 is hard to tell from 1.25 and draws under half the pixels.
+        maxPixelRatio={0.8}
         // Limit background drawing to 30fps while leaving UI interactions free.
         maxFps={30}
       />

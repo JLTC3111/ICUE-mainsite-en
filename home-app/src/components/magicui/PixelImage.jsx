@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import './PixelImage.css'
 
 const DEFAULT_GRIDS = {
@@ -8,13 +8,22 @@ const DEFAULT_GRIDS = {
 
 export default function PixelImage({
   src,
+  srcSet,
+  sizes,
   alt = '',
   grid = '6x4',
   customGrid,
   maxAnimationDelay = 600,
   className = '',
 }) {
-  const [piecesVisible, setPiecesVisible] = useState(false)
+  const imageRef = useRef(null)
+  const [effectSrc, setEffectSrc] = useState('')
+
+  // The effect repaints the copy the browser already picked from srcSet. Naming
+  // `src` here would download the full-size original as well.
+  const showEffect = () => setEffectSrc(imageRef.current?.currentSrc || '')
+  const hideEffect = () => setEffectSrc('')
+
   const { rows, cols } = useMemo(() => {
     if (customGrid?.rows >= 1 && customGrid?.cols >= 1) return customGrid
     return DEFAULT_GRIDS[grid] || DEFAULT_GRIDS['6x4']
@@ -40,17 +49,20 @@ export default function PixelImage({
 
   return (
     <div
-      className={`pixel-image ${className}`.trim()}
-      style={piecesVisible ? { '--pixel-src': `url("${src}")` } : undefined}
-      onPointerEnter={() => setPiecesVisible(true)}
-      onPointerLeave={() => setPiecesVisible(false)}
-      onFocusCapture={() => setPiecesVisible(true)}
+      className={`pixel-image ${effectSrc ? 'pixel-image--ready ' : ''}${className}`.trim()}
+      style={effectSrc ? { '--pixel-src': `url("${effectSrc}")` } : undefined}
+      onPointerEnter={showEffect}
+      onPointerLeave={hideEffect}
+      onFocusCapture={showEffect}
       onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPiecesVisible(false)
+        if (!event.currentTarget.contains(event.relatedTarget)) hideEffect()
       }}
     >
       <img
+        ref={imageRef}
         src={src}
+        srcSet={srcSet}
+        sizes={sizes}
         alt={alt}
         className="pixel-image__static"
         loading="lazy"
@@ -59,7 +71,7 @@ export default function PixelImage({
         draggable={false}
       />
 
-      {piecesVisible ? (
+      {effectSrc ? (
         <div className="pixel-image__grid" aria-hidden="true">
           {pieces.map((piece, index) => (
             <div

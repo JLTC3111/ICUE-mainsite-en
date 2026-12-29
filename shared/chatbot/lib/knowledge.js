@@ -390,8 +390,9 @@ export function createChatbotKnowledge({ siteLang = 'vi', baseUrl = '/', urls, c
     }
   }
 
-  // Warm every locale without blocking first paint.
-  for (const language of KB_LANGUAGES) void ensureKb(language).catch(() => {})
+  // Warm the page's language without blocking first paint. The other five load
+  // when a question needs them.
+  void ensureKb(botLanguage).catch(() => {})
 
   return { siteLang, botLanguage, ensureKb, getResponse }
 }

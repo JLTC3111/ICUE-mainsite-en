@@ -18,7 +18,13 @@ export function useHomeBackgroundVideo() {
     )
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection
+    let couldPlay = HomeBackgroundVideoManager.canToggleVideos()
     const updateContext = () => {
+      // Phones report every change of signal. init() starts the next clip, so it
+      // only runs when videos become allowed or stop being allowed.
+      const canPlay = HomeBackgroundVideoManager.canToggleVideos()
+      if (canPlay === couldPlay) return
+      couldPlay = canPlay
       HomeBackgroundVideoManager.init()
       notify()
     }

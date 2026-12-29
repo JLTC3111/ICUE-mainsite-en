@@ -4,6 +4,9 @@ import MetallicPaint from '@icue/ui/MetallicPaint/MetallicPaint';
 import { shouldAvoidCanvasEffects } from '../browser/visualEffectsPolicy.js';
 import { renderMenuIconImage } from './renderMenuIconImage';
 
+// The icon is at most 56px wide. The time to prepare a picture grows with its area.
+const ICON_IMAGE_SIZE = 192;
+
 function prefersReducedMotion() {
   return typeof window !== 'undefined'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,10 +70,25 @@ export default function MetallicMenuIcon({ isOpen = false, menuIconRef }) {
     // Generate masks directly on canvas. The previous implementation mounted
     // temporary React roots to serialize Lucide SVGs; a queued retry could run
     // after its timeout unmounted the root, causing React production error #409.
-    setMenuImageSrc(renderMenuIconImage(false, 512));
-    setCloseImageSrc(renderMenuIconImage(true, 512));
+    setMenuImageSrc(renderMenuIconImage(false, ICON_IMAGE_SIZE));
     return undefined;
   }, [canvasEffectsDisabled]);
+
+  // The cross is hidden until the menu opens, so it waits for a quiet moment.
+  useEffect(() => {
+    if (canvasEffectsDisabled || closeImageSrc) return undefined;
+    const prepare = () => setCloseImageSrc(renderMenuIconImage(true, ICON_IMAGE_SIZE));
+    if (isOpen) {
+      prepare();
+      return undefined;
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(prepare, { timeout: 5000 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timerId = window.setTimeout(prepare, 2000);
+    return () => window.clearTimeout(timerId);
+  }, [canvasEffectsDisabled, closeImageSrc, isOpen]);
 
   const speed = reducedMotion ? 0 : 0.5;
 

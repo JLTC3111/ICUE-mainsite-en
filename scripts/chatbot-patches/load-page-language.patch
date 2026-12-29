@@ -1,0 +1,16 @@
+diff --git a/shared/chatbot/lib/knowledge.js b/shared/chatbot/lib/knowledge.js
+index a8d7e7082..714c4ff67 100644
+--- a/shared/chatbot/lib/knowledge.js
++++ b/shared/chatbot/lib/knowledge.js
+@@ -390,8 +390,9 @@ export function createChatbotKnowledge({ siteLang = 'vi', baseUrl = '/', urls, c
+     }
+   }
+ 
+-  // Warm every locale without blocking first paint.
+-  for (const language of KB_LANGUAGES) void ensureKb(language).catch(() => {})
++  // Warm the page's language without blocking first paint. The other five load
++  // when a question needs them.
++  void ensureKb(botLanguage).catch(() => {})
+ 
+   return { siteLang, botLanguage, ensureKb, getResponse }
+ }

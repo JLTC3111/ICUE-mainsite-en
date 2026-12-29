@@ -4,8 +4,12 @@ import { useNavigate } from 'react-router-dom'
 import AnimatedContent from './reactbits/AnimatedContent'
 import PixelImage from './magicui/PixelImage'
 
+/** One column on phones, two on tablets, three in a 1200px row on desktops. */
+const PHOTO_SIZES = '(max-width: 599px) 84vw, (max-width: 1100px) 40vw, 382px'
+
 function HomeCardSurface({
   image,
+  srcSet,
   imageAlt,
   href,
   title,
@@ -19,6 +23,8 @@ function HomeCardSurface({
       {imageOnly ? (
         <PixelImage
           src={image}
+          srcSet={srcSet}
+          sizes={PHOTO_SIZES}
           alt={imageAlt}
           customGrid={compactGrid}
         />
@@ -26,6 +32,8 @@ function HomeCardSurface({
         <a href={href} onClick={onLinkClick} aria-label={title} className="home-card__media">
           <PixelImage
             src={image}
+            srcSet={srcSet}
+            sizes={PHOTO_SIZES}
             alt={imageAlt}
             customGrid={compactGrid}
           />
@@ -41,6 +49,7 @@ function HomeCardSurface({
 
 export default function HomeCard({
   image,
+  srcSet,
   imageAlt,
   href,
   title,
@@ -71,6 +80,7 @@ export default function HomeCard({
     >
       <HomeCardSurface
         image={image}
+        srcSet={srcSet}
         imageAlt={imageAlt}
         href={href}
         title={title}
@@ -83,6 +93,7 @@ export default function HomeCard({
   ) : (
     <HomeCardSurface
       image={image}
+      srcSet={srcSet}
       imageAlt={imageAlt}
       href={href}
       title={title}

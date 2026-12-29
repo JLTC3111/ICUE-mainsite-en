@@ -11,22 +11,23 @@
 /news/articles/article_3/video_3.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/news/articles/article_3/video_3.mp4  302!
 /public/news/articles/article_3/video_3.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/news/articles/article_3/video_3.mp4  302!
 # Home page videos and music. Upload a file and list it in the Worker before adding it here.
+# The desktop clips are the Vietnamese site's 720p copies. The phone clips are this site's own portrait ones.
 /bgVideos/blueflow.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/blueflow.mp4  302!
 /public/bgVideos/blueflow.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/blueflow.mp4  302!
-/bgVideos/home_bg_1.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_1.mp4  302!
-/public/bgVideos/home_bg_1.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_1.mp4  302!
+/bgVideos/home_bg_1.mp4  https://icue-files.skycastle3-fc2.workers.dev/bgVideos/home_bg_1_720.mp4  302!
+/public/bgVideos/home_bg_1.mp4  https://icue-files.skycastle3-fc2.workers.dev/bgVideos/home_bg_1_720.mp4  302!
 /bgVideos/home_bg_1_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_1_mobile.mp4  302!
 /public/bgVideos/home_bg_1_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_1_mobile.mp4  302!
-/bgVideos/home_bg_2.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_2.mp4  302!
-/public/bgVideos/home_bg_2.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_2.mp4  302!
+/bgVideos/home_bg_2.mp4  https://icue-files.skycastle3-fc2.workers.dev/bgVideos/home_bg_2_720.mp4  302!
+/public/bgVideos/home_bg_2.mp4  https://icue-files.skycastle3-fc2.workers.dev/bgVideos/home_bg_2_720.mp4  302!
 /bgVideos/home_bg_2_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_2_mobile.mp4  302!
 /public/bgVideos/home_bg_2_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_2_mobile.mp4  302!
-/bgVideos/home_bg_3.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_3.mp4  302!
-/public/bgVideos/home_bg_3.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_3.mp4  302!
+/bgVideos/home_bg_3.mp4  https://icue-files.skycastle3-fc2.workers.dev/bgVideos/home_bg_3_720.mp4  302!
+/public/bgVideos/home_bg_3.mp4  https://icue-files.skycastle3-fc2.workers.dev/bgVideos/home_bg_3_720.mp4  302!
 /bgVideos/home_bg_3_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_3_mobile.mp4  302!
 /public/bgVideos/home_bg_3_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_3_mobile.mp4  302!
-/bgVideos/home_bg_4.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_4.mp4  302!
-/public/bgVideos/home_bg_4.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_4.mp4  302!
+/bgVideos/home_bg_4.mp4  https://icue-files.skycastle3-fc2.workers.dev/bgVideos/home_bg_4_720.mp4  302!
+/public/bgVideos/home_bg_4.mp4  https://icue-files.skycastle3-fc2.workers.dev/bgVideos/home_bg_4_720.mp4  302!
 /bgVideos/home_bg_4_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_4_mobile.mp4  302!
 /public/bgVideos/home_bg_4_mobile.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/home_bg_4_mobile.mp4  302!
 /bgVideos/video-text-fifa2026.mp4  https://icue-files.skycastle3-fc2.workers.dev/en/bgVideos/video-text-fifa2026.mp4  302!

@@ -308,7 +308,9 @@ body.nav-drawer-open:has(.nav-drawer__toggle--morph) .nav-drawer {
   padding: 0.85rem 0.5rem;
   padding-left: calc(0.6rem + var(--effect, 0) * 12px);
   color: #fff;
-  font-size: clamp(0.95rem, 2.8vh, 1.15rem);
+  font-family: inherit;
+  /* The longest label must fit on one line, also while it moves 12px aside. */
+  font-size: clamp(0.95rem, 2.8vh, 1.05rem);
   font-weight: 500;
   text-decoration: none;
   text-align: left;

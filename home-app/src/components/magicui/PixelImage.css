@@ -35,7 +35,8 @@
   filter: grayscale(1);
 }
 
-.pixel-image:hover .pixel-image__static {
+/* The photo gives way only once the effect has its picture. */
+.pixel-image--ready:hover .pixel-image__static {
   opacity: 0;
 }
 
@@ -64,7 +65,7 @@
     display: none;
   }
 
-  .pixel-image:hover .pixel-image__static {
+  .pixel-image--ready:hover .pixel-image__static {
     opacity: 1;
   }
 }

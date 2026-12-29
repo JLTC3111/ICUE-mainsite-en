@@ -467,7 +467,7 @@ export default function MainSiteNav({
             activePage={activePage}
             items={pillLinkConfig}
             homeHref={localizedHomeHref}
-            logoMarkSrc={`${isStandalone ? '/' : 'public/'}logoIcons/favicon.png`}
+            logoMarkSrc={`${isStandalone ? '/' : 'public/'}logoIcons/favicon-128.png`}
             logoVideoSrc={`${isStandalone ? '/' : 'public/'}bgVideos/video-text-football.mp4`}
             drawerOpen={drawerOpen}
             onToggleDrawer={handleToggleDrawer}

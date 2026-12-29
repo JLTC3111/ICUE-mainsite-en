@@ -144,7 +144,7 @@ void main(){
 
 function processImage(img) {
   const MAX_SIZE = 1000;
-  const MIN_SIZE = 500;
+  const MIN_SIZE = 192;
   let width = img.naturalWidth || img.width;
   let height = img.naturalHeight || img.height;
 
@@ -168,7 +168,7 @@ function processImage(img) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('2d context unavailable');
   ctx.drawImage(img, 0, 0, width, height);
 
@@ -431,9 +431,9 @@ export default function MetallicPaint({
 
     const isCompact = window.matchMedia('(max-width: 768px)').matches
       || window.matchMedia('(pointer: coarse)').matches
-    const dprCap = isCompact ? 1.25 : 2
-    const baseSide = isCompact ? 480 : 1000
-    const side = baseSide * Math.min(window.devicePixelRatio || 1, dprCap)
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, isCompact ? 1.25 : 2)
+    const cssSide = Math.max(canvas.clientWidth, canvas.clientHeight) || (isCompact ? 320 : 512)
+    const side = Math.min(isCompact ? 720 : 1200, Math.max(256, Math.round(cssSide * pixelRatio)))
     canvas.width = side;
     canvas.height = side;
     gl.viewport(0, 0, side, side);

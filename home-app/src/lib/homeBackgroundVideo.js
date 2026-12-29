@@ -106,7 +106,9 @@ const HomeBackgroundVideoManager = (() => {
   // How long the next clip may take to start before it takes over regardless.
   const HANDOVER_LIMIT_MS = 5000;
 
-  const logHomeBg = (...args) => console.log('[HomeBackgroundVideo]', ...args);
+  const logHomeBg = (...args) => {
+    if (import.meta.env?.DEV) console.log('[HomeBackgroundVideo]', ...args);
+  };
 
   const debounce = (fn, delay = 200) => {
     let timer;
