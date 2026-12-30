@@ -103,6 +103,26 @@ test('music bars follow playback, buffering, visibility, errors, and the end of 
   await unmount(f.renderer)
 })
 
+test('one click starts the song again after it failed to load', async t => {
+  const f = await musicFixture(t); const { audio } = f; let online = false
+  // As in browsers: a failed load keeps its error and leaves the player "not
+  // paused", and every play() is refused until load() clears both.
+  audio.play = async () => {
+    audio.playCalls++; audio.paused = false
+    if (!audio.error && online) { audio.readyState = 4; audio.dispatchEvent(new Event('playing')); return }
+    audio.error = { code: 4 }; audio.dispatchEvent(new Event('error'))
+    throw new DOMException('The element has no supported sources.', 'NotSupportedError')
+  }
+  audio.load = () => { audio.error = null; audio.paused = true; audio.dispatchEvent(new Event('emptied')) }
+  await act(async () => f.state().toggle())
+  assert.equal(f.state().isPlaying, false); assert.equal(audio.paused, false)
+  online = true; await act(async () => f.state().toggle())
+  assert.equal(audio.playCalls, 2); assert.equal(audio.error, null); assert.equal(f.state().isPlaying, true)
+  await act(async () => f.state().toggle())
+  assert.equal(audio.paused, true); assert.equal(f.state().isPlaying, false)
+  await unmount(f.renderer)
+})
+
 test('music resume never autoplays a paused track, and cleans up playback listeners', async t => {
   const f = await musicFixture(t)
   await act(async () => f.state().toggle()); await act(async () => f.state().toggle())
@@ -119,6 +139,21 @@ test('music resume never autoplays a paused track, and cleans up playback listen
   for (const event of ['playing', 'pause', 'ended', 'waiting', 'emptied', 'error']) {
     assert.equal(getEventListeners(f.audio, event).length, 0)
   }
+})
+
+test('the headline is shown as plain text when its video cannot load', async t => {
+  silenceRenderer(t); const f = platform()
+  const { default: Title } = await sourceModule('home-app/src/components/HeroVideoTitle.jsx', { globals: f, imports: {
+    'motion/react': { useReducedMotion: () => false },
+    '../hooks/useHomeBackgroundVideoEnabled': { useHomeBackgroundVideoEnabled: () => false },
+    '../lib/gridScanPolicy': { shouldAvoidCanvasEffects: () => false },
+  } })
+  let renderer; await act(async () => { renderer = create(React.createElement(Title, { text: 'iCUE Vietnam' })) })
+  assert.equal(renderer.root.findAllByType('video').length, 1)
+  await act(async () => renderer.root.findByType('source').props.onError())
+  assert.equal(renderer.root.findAllByType('video').length, 0)
+  assert.match(renderer.toJSON().props.className, /home-hero__title--static/)
+  assert.deepEqual(renderer.toJSON().children, ['iCUE Vietnam']); await unmount(renderer)
 })
 
 test('the optional grid chunk retries after reconnect when its initial retries fail', async t => {

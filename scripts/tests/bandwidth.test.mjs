@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { getBootstrapExternalRedirect } from '../../home-app/src/lib/bootstrapExternalRedirect.js'
 import { sourceModule } from '../../shared/resilience/testHarness.js'
+import { FILE_SERVER } from '../../shared/site-routes/fileServer.js'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const netlify = fs.readFileSync(path.join(root, 'netlify.toml'), 'utf8')
@@ -69,15 +70,30 @@ test('every home card offers small copies of its photo', async () => {
   }
 })
 
+const readRedirects = () => new Map(fs.readFileSync(path.join(root, '_redirects'), 'utf8').split('\n')
+  .filter(line => line.startsWith('/')).map(line => line.split(/\s+/)).map(([from, to]) => [from, to]))
+
 test('home clips come from the file server, in the small versions', () => {
-  const redirects = new Map(fs.readFileSync(path.join(root, '_redirects'), 'utf8').split('\n')
-    .filter(line => line.startsWith('/')).map(line => line.split(/\s+/)).map(([from, to]) => [from, to]))
-  const server = 'https://icue-files.skycastle3-fc2.workers.dev'
+  const redirects = readRedirects()
   for (const folder of ['/bgVideos', '/public/bgVideos']) {
     for (const clip of [1, 2, 3, 4]) {
-      assert.equal(redirects.get(`${folder}/home_bg_${clip}.mp4`), `${server}/bgVideos/home_bg_${clip}_720.mp4`)
-      assert.equal(redirects.get(`${folder}/home_bg_${clip}_mobile.mp4`), `${server}/en/bgVideos/home_bg_${clip}_mobile.mp4`)
+      assert.equal(redirects.get(`${folder}/home_bg_${clip}.mp4`), `${FILE_SERVER}/bgVideos/home_bg_${clip}_720.mp4`)
+      assert.equal(redirects.get(`${folder}/home_bg_${clip}_mobile.mp4`), `${FILE_SERVER}/en/bgVideos/home_bg_${clip}_mobile.mp4`)
     }
+  }
+})
+
+test('the home page asks the file server itself for its clips, title video and song', () => {
+  const named = new Set(readRedirects().values())
+  for (const [file, count] of [
+    ['home-app/src/lib/homeBackgroundVideo.js', 8],
+    ['home-app/src/components/HeroVideoTitle.jsx', 1],
+    ['shared/contact-sidebar/useAudioVisualizer.js', 1],
+  ]) {
+    const source = fs.readFileSync(path.join(root, file), 'utf8')
+    const addresses = [...source.matchAll(/`\$\{FILE_SERVER\}([^`#]+)/g)].map(([, address]) => FILE_SERVER + address)
+    assert.equal(addresses.length, count, file)
+    for (const address of addresses) assert(named.has(address), `${address} is not in _redirects`)
   }
 })
 

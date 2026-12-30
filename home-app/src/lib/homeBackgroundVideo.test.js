@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { FILE_SERVER } from '../../../shared/site-routes/fileServer.js';
 
 let fixtureId = 0;
 
@@ -236,7 +237,7 @@ test('recovery and resize respect reduced motion and data saver', async t => {
 test('mobile landscape uses the existing English mobile video assets', async t => {
   const { manager, video, window } = await createFixture(t);
   window.matchMedia = query => ({ matches: query.includes('(pointer: coarse)') });
-  manager.init(); assert.match(video.src, /^\/public\/bgVideos\/home_bg_[1-4]_mobile\.mp4(#t=[\d.]+)?$/);
+  manager.init(); assert.match(video.src, /\/en\/bgVideos\/home_bg_[1-4]_mobile\.mp4(#t=[\d.]+)?$/);
 });
 
 // Starts on the first clip with the second one already loaded behind it.
@@ -269,7 +270,7 @@ test('the next clip loads behind the current one, once the current one has loade
   video.dispatchEvent(new Event('timeupdate'));
   runIdleTasks();
   const [standby] = standbyVideos;
-  assert.equal(standby.src, '/public/bgVideos/home_bg_2.mp4');
+  assert.equal(standby.src, `${FILE_SERVER}/bgVideos/home_bg_2_720.mp4`);
   assert.equal(standby.preload, 'auto');
   assert.equal(standby.getAttribute('autoplay'), null);
   assert.equal(standby.style.zIndex, '0');
@@ -292,7 +293,7 @@ test('the current clip keeps playing until the next one moves, then the players 
   assert.equal(video.loads, loads);
   assert.equal(sessionStorage.getItem('home_bg_video_index'), '1');
   moveStandby(); runIdleTasks();
-  assert.match(video.src, /home_bg_3\.mp4/);
+  assert.match(video.src, /home_bg_3_720\.mp4/);
   assert.equal(video.getAttribute('autoplay'), null);
 });
 
@@ -303,7 +304,7 @@ test('a clip that has not loaded by the end is started without blanking the curr
   manager.init(); video.currentTime = 29.2;
   const loads = video.loads;
   video.dispatchEvent(new Event('timeupdate'));
-  assert.equal(standbyVideos[0].src, '/public/bgVideos/home_bg_2.mp4');
+  assert.equal(standbyVideos[0].src, `${FILE_SERVER}/bgVideos/home_bg_2_720.mp4`);
   assert.equal(standbyVideos[0].playCalls, 1);
   assert.equal(video.loads, loads);
 });
@@ -342,7 +343,7 @@ test('a next clip that fails to preload is loaded in the current player without 
   assert.equal(idleTasks.size, 0);
   reachEnd();
   assert.equal(current(), video);
-  assert.equal(video.src, '/public/bgVideos/home_bg_2.mp4');
+  assert.equal(video.src, `${FILE_SERVER}/bgVideos/home_bg_2_720.mp4`);
   assert.equal(standby.playCalls, 0);
 });
 
@@ -358,8 +359,8 @@ test('changing to the phone layout drops the preloaded desktop clip', async t =>
   const { window, video, standby, runIdleTasks } = await createPreloadedFixture(t);
   window.matchMedia = query => ({ matches: query.includes('(max-width: 768px)') });
   window.dispatchEvent(new Event('resize')); t.mock.timers.tick(300);
-  assert.equal(video.src, '/public/bgVideos/home_bg_1_mobile.mp4');
+  assert.equal(video.src, `${FILE_SERVER}/en/bgVideos/home_bg_1_mobile.mp4`);
   assert.equal(standby.src, '');
   video.dispatchEvent(new Event('playing')); runIdleTasks();
-  assert.equal(standby.src, '/public/bgVideos/home_bg_2_mobile.mp4');
+  assert.equal(standby.src, `${FILE_SERVER}/en/bgVideos/home_bg_2_mobile.mp4`);
 });

@@ -4,8 +4,9 @@ import { useHomeBackgroundVideoEnabled } from '../hooks/useHomeBackgroundVideoEn
 import { shouldAvoidCanvasEffects } from '../lib/gridScanPolicy'
 import './HeroVideoTitle.css'
 import { observeDecorativeVideo } from '../../../shared/resilience/decorativeVideo.js'
+import { FILE_SERVER } from '../../../shared/site-routes/fileServer.js'
 
-const HERO_TITLE_VIDEO_SRC = '/public/bgVideos/video-text-fifa2026.mp4'
+const HERO_TITLE_VIDEO_SRC = `${FILE_SERVER}/en/bgVideos/video-text-fifa2026.mp4`
 
 function getWrappedLines(element) {
   const textNode = element.firstChild
@@ -88,9 +89,13 @@ export default function HeroVideoTitle({ text }) {
   const labelRef = useRef(null)
   const videoRef = useRef(null)
   const [maskUrl, setMaskUrl] = useState('')
+  const [videoFailed, setVideoFailed] = useState(false)
   const prefersReducedMotion = useReducedMotion()
   const bgVideoEnabled = useHomeBackgroundVideoEnabled()
-  const useTitleVideo = !bgVideoEnabled
+  // The video is the only visible part of the title, so without it the plain
+  // text has to take over.
+  const useTitleVideo = !videoFailed
+    && !bgVideoEnabled
     && !prefersReducedMotion
     && !shouldAvoidCanvasEffects()
 
@@ -178,7 +183,7 @@ export default function HeroVideoTitle({ text }) {
       <span className="home-hero__title-stack" aria-hidden="true">
         <span className="home-hero__title-fill" style={maskStyle}>
           <video ref={videoRef} muted loop playsInline preload="auto" aria-hidden="true">
-            <source src={HERO_TITLE_VIDEO_SRC} type="video/mp4" />
+            <source src={HERO_TITLE_VIDEO_SRC} type="video/mp4" onError={() => setVideoFailed(true)} />
           </video>
         </span>
       </span>

@@ -921,22 +921,22 @@
     },
     {
       "id": "project_dong_yen",
-      "label": "Đông Yên urban master plan, Bắc Quang District",
+      "label": "Đồng Yên urban master plan, Bắc Quang, Hà Giang",
       "keywords": [
-        "Đông Yên urban master plan, Bắc Quang District",
+        "Đồng Yên urban master plan, Bắc Quang, Hà Giang",
         "Dong Yen",
         "Tell me about the Dong Yen project"
       ],
       "phrases": [],
-      "answer": "Đông Yên urban master plan, Bắc Quang District\nĐồng Yên commune, Hà Giang City. Scale: 4,407.9 ha; to 2035, oriented to 2050\n\nĐông Yên is an ambitious master plan of nearly 4,500 ha with a horizon to 2050. It sets out a smart satellite town that brings living, working and leisure together, and is intended as an investment destination and a model for sustainable modern urbanism in the northern uplands.",
+      "answer": "Đồng Yên urban master plan, Bắc Quang, Hà Giang\nĐồng Yên commune, Bắc Quang, Hà Giang. Scale: 4,407.9 ha; to 2035, oriented to 2050\n\nĐồng Yên is an ambitious master plan of nearly 4,500 ha with a horizon to 2050. It sets out a smart satellite town that brings living, working and leisure together, and is intended as an investment destination and a model for sustainable modern urbanism in the northern uplands.",
       "links": [
         {
-          "label": "Đông Yên urban master plan, Bắc Quang District",
+          "label": "Đồng Yên urban master plan, Bắc Quang, Hà Giang",
           "url": "/past-projects/5"
         }
       ],
       "facts": {
-        "location": "Đồng Yên commune, Hà Giang City",
+        "location": "Đồng Yên commune, Bắc Quang, Hà Giang",
         "scale": "Scale: 4,407.9 ha; to 2035, oriented to 2050"
       },
       "entities": [
@@ -946,7 +946,7 @@
         "kind": "site",
         "path": "home-app/src/locales/en.json#projects.items.dongYen",
         "url": "/past-projects/5",
-        "contentHash": "e5c00f98ccbf841110a5a54e97e8f1ff6ce90e876bbb37426e78073bdf060146"
+        "contentHash": "b44a60a46ff8f05b6eacaaaef9c43dfeb575757b0ecd4eb155dffb0ca6d7eb26"
       }
     },
     {

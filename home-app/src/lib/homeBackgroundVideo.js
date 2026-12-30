@@ -1,4 +1,5 @@
 import { subscribeToPageResume } from '../../../shared/resilience/pageResume.js';
+import { FILE_SERVER } from '../../../shared/site-routes/fileServer.js';
 export const HOME_BG_VIDEO_STORAGE_KEY = 'home_bg_video_enabled';
 
 export function readHomeBackgroundVideoEnabledPreference() {
@@ -40,30 +41,32 @@ const HomeBackgroundVideoManager = (() => {
   // Initialize state immediately
   initEnabledState();
 
+  // The desktop clips are the Vietnamese site's 720p copies. The phone clips are
+  // this site's own portrait ones.
   const videoPlaylist = [
     {
       id: 'momentum',
-      desktop: '/public/bgVideos/home_bg_1.mp4',
-      mobile: '/public/bgVideos/home_bg_1_mobile.mp4',
+      desktop: `${FILE_SERVER}/bgVideos/home_bg_1_720.mp4`,
+      mobile: `${FILE_SERVER}/en/bgVideos/home_bg_1_mobile.mp4`,
       prefersLightNav: true
     },
     {
       id: 'harmony',
-      desktop: '/public/bgVideos/home_bg_2.mp4',
-      mobile: '/public/bgVideos/home_bg_2_mobile.mp4',
+      desktop: `${FILE_SERVER}/bgVideos/home_bg_2_720.mp4`,
+      mobile: `${FILE_SERVER}/en/bgVideos/home_bg_2_mobile.mp4`,
       prefersLightNav: true
     },
     {
       id: 'luminous',
       // The file opens on black; start where its fade-in is already visible.
-      desktop: '/public/bgVideos/home_bg_3.mp4#t=0.7',
-      mobile: '/public/bgVideos/home_bg_3_mobile.mp4#t=0.7',
+      desktop: `${FILE_SERVER}/bgVideos/home_bg_3_720.mp4#t=0.7`,
+      mobile: `${FILE_SERVER}/en/bgVideos/home_bg_3_mobile.mp4#t=0.7`,
       prefersLightNav: true
     },
     {
       id: 'kaleidoscope',
-      desktop: '/public/bgVideos/home_bg_4.mp4',
-      mobile: '/public/bgVideos/home_bg_4_mobile.mp4',
+      desktop: `${FILE_SERVER}/bgVideos/home_bg_4_720.mp4`,
+      mobile: `${FILE_SERVER}/en/bgVideos/home_bg_4_mobile.mp4`,
       prefersLightNav: true
     },
   ];

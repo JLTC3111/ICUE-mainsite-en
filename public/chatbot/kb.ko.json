@@ -902,22 +902,22 @@
     },
     {
       "id": "project_dong_yen",
-      "label": "동옌 도시기본계획, 박꽝 현",
+      "label": "동옌 도시기본계획, 하장 박꽝 현",
       "keywords": [
-        "동옌 도시기본계획, 박꽝 현",
+        "동옌 도시기본계획, 하장 박꽝 현",
         "Dong Yen",
         "Dong Yen 프로젝트에 대해 알려 주세요"
       ],
       "phrases": [],
-      "answer": "동옌 도시기본계획, 박꽝 현\n하장시 동옌 사. 규모: 4,407.9ha, 2035년까지, 2050년 지향\n\n동옌은 약 4,500ha, 2050년을 내다본 종합계획입니다. 주거·일·여가가 모인 스마트 위성도시를 목표로 하며, 북부 지역의 지속가능한 현대 도시 모형이 되고자 합니다.",
+      "answer": "동옌 도시기본계획, 하장 박꽝 현\n하장 박꽝 동옌 사. 규모: 4,407.9ha, 2035년까지, 2050년 지향\n\n동옌은 약 4,500ha, 2050년을 내다본 종합계획입니다. 주거·일·여가가 모인 스마트 위성도시를 목표로 하며, 북부 지역의 지속가능한 현대 도시 모형이 되고자 합니다.",
       "links": [
         {
-          "label": "동옌 도시기본계획, 박꽝 현",
+          "label": "동옌 도시기본계획, 하장 박꽝 현",
           "url": "/past-projects/5"
         }
       ],
       "facts": {
-        "location": "하장시 동옌 사",
+        "location": "하장 박꽝 동옌 사",
         "scale": "규모: 4,407.9ha, 2035년까지, 2050년 지향"
       },
       "entities": [
@@ -927,7 +927,7 @@
         "kind": "site",
         "path": "home-app/src/locales/ko.json#projects.items.dongYen",
         "url": "/past-projects/5",
-        "contentHash": "1540d3257e386e58ca5c37e49e2a4bde9ac6af62ea1b4b74f702250bf047a6fa"
+        "contentHash": "94583debf06b19e008376f5ed055e88960ae16db52ffe661a12236ee1ccac910"
       }
     },
     {

@@ -60,12 +60,12 @@
     "shared/ui/FloatingCollapseControls.jsx": "f46860b1f385e9207736ddf7311c645292610cc06759ebff13ae5e5ed9eff8a3",
     "shared/ui/FloatingCollapseControls.css": "34a77946c9a7ca36694f78b1d94ea73328a7a2cb10cf920f2c8a5b57498d2adb",
     "shared/ui/floatingCollapseCopy.js": "a5e8e4e41cb175c7e05f29ac10d57e6a585e07595961bc5f3fffc30f3e9b08ec",
-    "public/chatbot/kb.vi.json": "387889608abb74619ae1fe05a0d8cdcb3a0aacc54fe1aa94e83713c7fc917369",
-    "public/chatbot/kb.en.json": "22d0a6f554b8c144332782d4f62381f008061cb87aec00fbff1341192d754949",
-    "public/chatbot/kb.de.json": "7997db8bdc0e3e7c6c3815c628d53a79291b0236dc130dbe371fcfd69a41dca6",
-    "public/chatbot/kb.fr.json": "c7cb10761a0061f218aa97790c933ad9396f6e488b714b1670adbca306806fed",
-    "public/chatbot/kb.ko.json": "0afa26d4d2f6fbd1159d4443b3663cd525f0f446372c71fe442464894429499c",
-    "public/chatbot/kb.ja.json": "51a5d3872d34798c38119199c2325d46270933c6a005182d97bd304af672e5f8"
+    "public/chatbot/kb.vi.json": "24c4cf2d01a4dc93b88e8bc2f72e09639b34af98a16a0c5f67858f87cf2b9f9c",
+    "public/chatbot/kb.en.json": "ccf55395523165876b46577a47f7f20ff1fffef0176739e34c8443a975e888c6",
+    "public/chatbot/kb.de.json": "7d5f0d088d2ea7d11459de0fdcfecaa97b8fbf2969b27ba7ce23a3012e083ef9",
+    "public/chatbot/kb.fr.json": "ae032a2ca6e2154e5f13e6ebb586a0e79e6eb85397f6201b72cea90bb742f32e",
+    "public/chatbot/kb.ko.json": "2826ded4ee68457220a2a80d8fd66833898141011c2d91045747b535d94b93b4",
+    "public/chatbot/kb.ja.json": "1af8f40aba96b05e39e39873b6a71a90de9dc89b3c51ebca51597e320a1ef571"
   },
   "patches": [
     "scripts/chatbot-patches/live-chat-recovery.patch",

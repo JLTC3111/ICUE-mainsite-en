@@ -905,22 +905,22 @@
     },
     {
       "id": "project_dong_yen",
-      "label": "Plan directeur urbain de Đông Yên, district de Bắc Quang",
+      "label": "Plan directeur urbain de Đồng Yên, Bắc Quang, Hà Giang",
       "keywords": [
-        "Plan directeur urbain de Đông Yên, district de Bắc Quang",
+        "Plan directeur urbain de Đồng Yên, Bắc Quang, Hà Giang",
         "Dong Yen",
         "Parlez-moi du projet Dong Yen"
       ],
       "phrases": [],
-      "answer": "Plan directeur urbain de Đông Yên, district de Bắc Quang\nCommune de Đồng Yên, ville de Hà Giang. Échelle : 4 407,9 ha ; jusqu'en 2035, orientation 2050\n\nĐông Yên est un plan d'ensemble ambitieux de près de 4 500 ha, avec un horizon 2050. Il dessine une ville satellite intelligente qui réunit habitat, travail et loisirs, et vise à devenir un pôle d'investissement et un modèle d'urbanisme durable dans le Nord.",
+      "answer": "Plan directeur urbain de Đồng Yên, Bắc Quang, Hà Giang\nCommune de Đồng Yên, Bắc Quang, Hà Giang. Échelle : 4 407,9 ha ; jusqu'en 2035, orientation 2050\n\nĐồng Yên est un plan d'ensemble ambitieux de près de 4 500 ha, avec un horizon 2050. Il dessine une ville satellite intelligente qui réunit habitat, travail et loisirs, et vise à devenir un pôle d'investissement et un modèle d'urbanisme durable dans le Nord.",
       "links": [
         {
-          "label": "Plan directeur urbain de Đông Yên, district de Bắc Quang",
+          "label": "Plan directeur urbain de Đồng Yên, Bắc Quang, Hà Giang",
           "url": "/past-projects/5"
         }
       ],
       "facts": {
-        "location": "Commune de Đồng Yên, ville de Hà Giang",
+        "location": "Commune de Đồng Yên, Bắc Quang, Hà Giang",
         "scale": "Échelle : 4 407,9 ha ; jusqu'en 2035, orientation 2050"
       },
       "entities": [
@@ -930,7 +930,7 @@
         "kind": "site",
         "path": "home-app/src/locales/fr.json#projects.items.dongYen",
         "url": "/past-projects/5",
-        "contentHash": "5dba2c822a6cc02a4d8d37105a70a0e70e44b2da2dc91a7e3003dbd69869c03b"
+        "contentHash": "23f2d6d546324663fb3c9d09d47f8b41352254ddc122584d7cfe1485a6ede674"
       }
     },
     {

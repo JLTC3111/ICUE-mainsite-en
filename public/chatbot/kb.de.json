@@ -905,22 +905,22 @@
     },
     {
       "id": "project_dong_yen",
-      "label": "Städtebaulicher Rahmenplan Đông Yên, Kreis Bắc Quang",
+      "label": "Städtebaulicher Rahmenplan Đồng Yên, Bắc Quang, Hà Giang",
       "keywords": [
-        "Städtebaulicher Rahmenplan Đông Yên, Kreis Bắc Quang",
+        "Städtebaulicher Rahmenplan Đồng Yên, Bắc Quang, Hà Giang",
         "Dong Yen",
         "Informationen zum Projekt Dong Yen"
       ],
       "phrases": [],
-      "answer": "Städtebaulicher Rahmenplan Đông Yên, Kreis Bắc Quang\nGemeinde Đồng Yên, Stadt Hà Giang. Umfang: 4.407,9 ha; bis 2035, Orientierung 2050\n\nĐông Yên ist ein ambitionierter Gesamtplan von fast 4.500 ha mit Horizont 2050. Geplant ist eine intelligente Satellitenstadt, die Wohnen, Arbeiten und Freizeit verbindet und als Investitionsstandort sowie Modell für nachhaltige Urbanität im Norden dienen soll.",
+      "answer": "Städtebaulicher Rahmenplan Đồng Yên, Bắc Quang, Hà Giang\nGemeinde Đồng Yên, Bắc Quang, Hà Giang. Umfang: 4.407,9 ha; bis 2035, Orientierung 2050\n\nĐồng Yên ist ein ambitionierter Gesamtplan von fast 4.500 ha mit Horizont 2050. Geplant ist eine intelligente Satellitenstadt, die Wohnen, Arbeiten und Freizeit verbindet und als Investitionsstandort sowie Modell für nachhaltige Urbanität im Norden dienen soll.",
       "links": [
         {
-          "label": "Städtebaulicher Rahmenplan Đông Yên, Kreis Bắc Quang",
+          "label": "Städtebaulicher Rahmenplan Đồng Yên, Bắc Quang, Hà Giang",
           "url": "/past-projects/5"
         }
       ],
       "facts": {
-        "location": "Gemeinde Đồng Yên, Stadt Hà Giang",
+        "location": "Gemeinde Đồng Yên, Bắc Quang, Hà Giang",
         "scale": "Umfang: 4.407,9 ha; bis 2035, Orientierung 2050"
       },
       "entities": [
@@ -930,7 +930,7 @@
         "kind": "site",
         "path": "home-app/src/locales/de.json#projects.items.dongYen",
         "url": "/past-projects/5",
-        "contentHash": "6fd96d8e9b3b834b9ac9e1f13a48b7c4b9213eb38c7ca7aebdcfbb194d172d33"
+        "contentHash": "2bcdecc100b5205843336f06692f71094f25486f0eba85072248e3e4175c9568"
       }
     },
     {

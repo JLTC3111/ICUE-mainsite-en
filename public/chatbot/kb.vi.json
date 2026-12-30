@@ -915,22 +915,22 @@
     },
     {
       "id": "project_dong_yen",
-      "label": "Quy hoạch chung đô thị Đông Yên, huyện Bắc Quang",
+      "label": "Quy hoạch chung đô thị Đồng Yên, Bắc Quang, Hà Giang",
       "keywords": [
-        "Quy hoạch chung đô thị Đông Yên, huyện Bắc Quang",
+        "Quy hoạch chung đô thị Đồng Yên, Bắc Quang, Hà Giang",
         "Dong Yen",
         "Cho tôi biết về dự án Dong Yen"
       ],
       "phrases": [],
-      "answer": "Quy hoạch chung đô thị Đông Yên, huyện Bắc Quang\nXã Đồng Yên, thành phố Hà Giang. Quy mô: 4.407,9 ha; đến năm 2035, định hướng đến năm 2050\n\nĐô thị Đông Yên là một quy hoạch tổng thể đầy tham vọng với quy mô gần 4.500 ha, mang trong mình tầm nhìn dài hạn đến năm 2050. Dự án nhắm đến việc xây dựng một đô thị vệ tinh thông minh, hội tụ đầy đủ các chức năng sống – làm việc – vui chơi. Với định hướng quy hoạch bài bản, Đông Yên kỳ vọng trở thành điểm đến hấp dẫn cho đầu tư, nơi khởi nguồn cho các mô hình đô thị hiện đại bền vững tại khu vực phía Bắc.",
+      "answer": "Quy hoạch chung đô thị Đồng Yên, Bắc Quang, Hà Giang\nXã Đồng Yên, Bắc Quang, Hà Giang. Quy mô: 4.407,9 ha; đến năm 2035, định hướng đến năm 2050\n\nĐô thị Đồng Yên là một quy hoạch tổng thể đầy tham vọng với quy mô gần 4.500 ha, mang trong mình tầm nhìn dài hạn đến năm 2050. Dự án nhắm đến việc xây dựng một đô thị vệ tinh thông minh, hội tụ đầy đủ các chức năng sống – làm việc – vui chơi. Với định hướng quy hoạch bài bản, Đồng Yên kỳ vọng trở thành điểm đến hấp dẫn cho đầu tư, nơi khởi nguồn cho các mô hình đô thị hiện đại bền vững tại khu vực phía Bắc.",
       "links": [
         {
-          "label": "Quy hoạch chung đô thị Đông Yên, huyện Bắc Quang",
+          "label": "Quy hoạch chung đô thị Đồng Yên, Bắc Quang, Hà Giang",
           "url": "/past-projects/5"
         }
       ],
       "facts": {
-        "location": "Xã Đồng Yên, thành phố Hà Giang",
+        "location": "Xã Đồng Yên, Bắc Quang, Hà Giang",
         "scale": "Quy mô: 4.407,9 ha; đến năm 2035, định hướng đến năm 2050"
       },
       "entities": [
@@ -940,7 +940,7 @@
         "kind": "site",
         "path": "home-app/src/locales/vi.json#projects.items.dongYen",
         "url": "/past-projects/5",
-        "contentHash": "50fdeb406d0643d7a46d80b2d1b51d1480050e07e26dfc6cdbc2f5638cf8907f"
+        "contentHash": "df08e229e9d66419886ab436a6b40f569aef16fcd26c7acf0e34990f959fa11e"
       }
     },
     {

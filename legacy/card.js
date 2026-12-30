@@ -54,8 +54,8 @@ const cards = [
   },
   {
     id: "5",
-    title: "📍 General Planning for Dong Yen Urban Area, Bac Giang District",
-    description: "Dong Yen is an ambitious master plan covering nearly 4,500 ha with a long-term vision to 2050. It aims to build a smart satellite city that integrates living, working, and recreational spaces. Strategically designed, Dong Yen is poised to become a northern hub for sustainable, modern urban models.",
+    title: "📍 General Planning for Đồng Yên Urban Area, Bắc Quang, Hà Giang",
+    description: "Đồng Yên is an ambitious master plan covering nearly 4,500 ha with a long-term vision to 2050. It aims to build a smart satellite city that integrates living, working, and recreational spaces. Strategically designed, Đồng Yên is poised to become a northern hub for sustainable, modern urban models.",
     images: [
       "public/pastProjects/project_5/pp_5a.jpg",  
       "public/pastProjects/project_5/pp_5b.jpg",
@@ -64,7 +64,7 @@ const cards = [
       "public/pastProjects/project_5/pp_5e.jpg", 
     ],
     year: "2025",
-    location: "Dong Yen Commune, Ha Giang City"
+    location: "Đồng Yên Commune, Bắc Quang, Hà Giang"
   },
   {
     id: "6",
